@@ -94,7 +94,7 @@
         <div class="editor-heading">
           <p class="editor-kicker">ARTICLE EDITOR</p>
           <h1 id="editor-title">编辑文章</h1>
-          <p class="editor-lead">选择分类后，可新建文章或修改已有文章。保存会直接提交到 GitHub，页面由 GitHub Pages 自动重新发布。</p>
+          <p class="editor-lead">选择分类后，可新建、修改或删除已有文章。保存或删除会直接提交到 GitHub，页面由 GitHub Pages 自动重新发布。</p>
         </div>
         <div class="editor-head-actions">
           <button type="button" class="editor-back" id="editor-relock" hidden>锁定</button>
@@ -129,7 +129,16 @@
             <div class="editor-actions">
               <button type="submit" class="editor-button editor-button-primary" id="editor-save">保存并发布</button>
               <button type="button" class="editor-button" id="editor-reset">清空为新文章</button>
+              <button type="button" class="editor-button editor-button-danger" id="editor-delete" aria-controls="editor-delete-confirm" aria-expanded="false" disabled>删除文章</button>
               <span class="editor-status" id="editor-status" role="status"></span>
+            </div>
+            <div class="editor-confirm" id="editor-delete-confirm" role="alertdialog" aria-labelledby="editor-delete-confirm-title" aria-describedby="editor-delete-confirm-desc" hidden>
+              <p class="editor-confirm-title" id="editor-delete-confirm-title">确认删除这篇文章？</p>
+              <p class="editor-confirm-desc" id="editor-delete-confirm-desc">将从 GitHub 仓库中删除这个 Markdown 文件，文章页会立即移除，且无法撤销。</p>
+              <div class="editor-confirm-actions">
+                <button type="button" class="editor-button editor-button-danger-solid" id="editor-delete-confirm-btn">确认删除</button>
+                <button type="button" class="editor-button" id="editor-delete-cancel">取消</button>
+              </div>
             </div>
           </fieldset>
         </form>

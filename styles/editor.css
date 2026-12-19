@@ -422,6 +422,61 @@ button.editor-back {
   color: #dcd8fa;
 }
 
+.editor-button-danger {
+  border-color: #ff8e9e66;
+  background: #ff5f7a14;
+  color: #ffd3da;
+}
+
+.editor-button-danger:hover:not(:disabled) {
+  background: #ff5f7a2b;
+  border-color: #ff9dac99;
+}
+
+.editor-button-danger-solid {
+  border-color: #ff9dac;
+  background: #ff6b83;
+  color: #2a0a12;
+  font-weight: 700;
+}
+
+.editor-button-danger-solid:hover:not(:disabled) {
+  background: #ff8a9d;
+  border-color: #ffc0ca;
+}
+
+.editor-confirm {
+  padding: 16px 18px;
+  border: 1px solid #ff8e9e66;
+  border-radius: 18px;
+  background: #ff5f7a12;
+}
+
+.editor-form .editor-confirm p {
+  margin: 0;
+  color: #ffe3e8;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.editor-form .editor-confirm .editor-confirm-title {
+  margin-bottom: 4px;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.editor-form .editor-confirm-desc {
+  overflow-wrap: anywhere;
+}
+
+.editor-confirm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+
 .editor-status {
   flex: 1 1 220px;
   margin: 0;

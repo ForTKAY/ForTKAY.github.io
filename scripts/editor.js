@@ -25,6 +25,11 @@
   const preview = $('editor-preview');
   const saveButton = $('editor-save');
   const resetButton = $('editor-reset');
+  const deleteButton = $('editor-delete');
+  const deleteConfirm = $('editor-delete-confirm');
+  const deleteConfirmButton = $('editor-delete-confirm-btn');
+  const deleteCancelButton = $('editor-delete-cancel');
+  const deleteConfirmDesc = $('editor-delete-confirm-desc');
   const statusNode = $('editor-status');
   const parser = window.markdownit ? window.markdownit({html:false,linkify:true,breaks:false,typographer:true}) : null;
 
@@ -185,8 +190,31 @@
     preview.hidden = false;
   }
 
+  function currentArticle() {
+    const path = articleSelect.value;
+    if (!path || path === '__new__') return null;
+    return (window.tkayDocs?.posts || []).find(post => post.path === path) || null;
+  }
+
+  function hideDeleteConfirm(focusBack = false) {
+    if (!deleteConfirm || deleteConfirm.hidden) return;
+    deleteConfirm.hidden = true;
+    deleteButton.setAttribute('aria-expanded', 'false');
+    if (focusBack && !deleteButton.disabled) deleteButton.focus();
+  }
+
+  function refreshDeleteButton() {
+    const available = Boolean(connected && !busy && currentArticle());
+    deleteButton.disabled = !available;
+    deleteConfirmButton.disabled = !available;
+    deleteCancelButton.disabled = busy;
+    deleteButton.title = available ? '删除当前文章' : '仅可删除已经保存在仓库中的文章';
+    if (!available && !busy) hideDeleteConfirm(false);
+  }
+
   function loadSelectedArticle() {
     const path = articleSelect.value;
+    hideDeleteConfirm(false);
     if (!path || path === '__new__') {
       editingPath = null;
       titleInput.value = '';
@@ -194,12 +222,14 @@
       dateInput.value = today();
       contentInput.value = '';
       renderPreview();
+      refreshDeleteButton();
       return;
     }
     const post = (window.tkayDocs?.posts || []).find(item => item.path === path);
     if (!post) {
       editingPath = null;
       setStatus(statusNode, '在这份页面快照中没有找到这篇文章，请刷新页面后再试。', 'error');
+      refreshDeleteButton();
       return;
     }
     const data = parseSource(post.source);
@@ -209,12 +239,14 @@
     dateInput.value = data.date || today();
     contentInput.value = data.body;
     renderPreview();
+    refreshDeleteButton();
   }
 
   function setSaveBusy(state) {
     busy = state;
     saveButton.disabled = state || !connected;
     resetButton.disabled = state;
+    refreshDeleteButton();
   }
 
   async function api(path, options = {}) {
@@ -272,6 +304,7 @@
       connected = true;
       fields.disabled = false;
       saveButton.disabled = false;
+      refreshDeleteButton();
       setStatus(statusNode, `已连接 ${OWNER} / ${REPO}，可以开始编辑。`, 'ok');
     } catch (error) {
       token = '';
@@ -286,12 +319,14 @@
     unlocked = false;
     editingPath = null;
     busy = false;
+    hideDeleteConfirm(false);
     form.hidden = true;
     lockPanel.hidden = false;
     relockButton.hidden = true;
     fields.disabled = true;
     saveButton.disabled = true;
     resetButton.disabled = false;
+    refreshDeleteButton();
     passwordInput.value = '';
     setStatus(statusNode, '');
     setStatus(lockStatus, message);
@@ -300,6 +335,21 @@
 
   function toBase64(text) {
     return bytesToBase64(new TextEncoder().encode(text));
+  }
+
+  function applyLocalDelete(path) {
+    const snapshot = window.tkayDocs || {categories:[], posts:[]};
+    const names = [...DEFAULT_CATEGORIES];
+    for (const name of snapshot.categories || []) {
+      if (name && !names.includes(name)) names.push(name);
+    }
+    const next = {
+      revision: 'local-' + Date.now(),
+      categories: names,
+      posts: (snapshot.posts || []).filter(post => post.path !== path)
+    };
+    if (window.tkayArticles?.applyLocalSnapshot) window.tkayArticles.applyLocalSnapshot(next);
+    else window.tkayDocs = next;
   }
 
   function applyLocalUpdate(path, sourceText) {
@@ -316,6 +366,55 @@
     const next = {revision: 'local-' + Date.now(), categories: names, posts};
     if (window.tkayArticles?.applyLocalSnapshot) window.tkayArticles.applyLocalSnapshot(next);
     else window.tkayDocs = next;
+  }
+
+  function openDeleteConfirm() {
+    if (!connected || busy) return;
+    const article = currentArticle();
+    if (!article) return;
+    const title = titleOf(article);
+    deleteConfirmDesc.textContent = `将删除《${title}》（docs/${article.path}）。文章页会立即移除，GitHub 上的文件也会被删除，且无法撤销。`;
+    deleteConfirm.hidden = false;
+    deleteButton.setAttribute('aria-expanded', 'true');
+    deleteConfirmButton.focus();
+  }
+
+  async function deleteSelectedArticle() {
+    if (!connected || busy) return;
+    const article = currentArticle();
+    if (!article) {
+      hideDeleteConfirm(false);
+      return;
+    }
+    const path = article.path;
+    const title = titleOf(article);
+    hideDeleteConfirm(false);
+    setSaveBusy(true);
+    setStatus(statusNode, `正在删除《${title}》并提交到 GitHub…`);
+    try {
+      const encoded = path.split('/').map(encodeURIComponent).join('/');
+      const endpoint = `/repos/${OWNER}/${REPO}/contents/docs/${encoded}`;
+      let existing = null;
+      try {
+        existing = await api(endpoint + `?ref=${encodeURIComponent(branch)}`);
+      } catch (error) {
+        if (error.status !== 404) throw error;
+      }
+      if (!existing) throw new Error('GitHub 仓库中没有找到这篇文章，可能已经被删除，请刷新页面查看最新文章列表。');
+      if (existing.type !== 'file' || !existing.sha) throw new Error('目标路径不是文章文件，无法删除。');
+      await api(endpoint, {
+        method: 'DELETE',
+        body: JSON.stringify({message: `docs: 删除文章《${title}》`, sha: existing.sha, branch})
+      });
+      applyLocalDelete(path);
+      fillArticles('__new__');
+      loadSelectedArticle();
+      setStatus(statusNode, `已删除《${title}》，文章页已即时更新，点击「返回文章」即可看到。GitHub Pages 也会自动重新发布给其他访客。`, 'ok');
+    } catch (error) {
+      setStatus(statusNode, '删除失败：' + error.message, 'error');
+    } finally {
+      setSaveBusy(false);
+    }
   }
 
   fillCategories();
@@ -377,6 +476,7 @@
 
   resetButton.addEventListener('click', () => {
     if (!connected) return;
+    hideDeleteConfirm(false);
     editingPath = null;
     articleSelect.value = '__new__';
     titleInput.value = '';
@@ -384,8 +484,22 @@
     dateInput.value = today();
     contentInput.value = '';
     renderPreview();
+    refreshDeleteButton();
     setStatus(statusNode, '');
     titleInput.focus();
+  });
+
+  deleteButton.addEventListener('click', openDeleteConfirm);
+
+  deleteConfirmButton.addEventListener('click', deleteSelectedArticle);
+
+  deleteCancelButton.addEventListener('click', () => hideDeleteConfirm(true));
+
+  form.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !deleteConfirm.hidden && !busy) {
+      event.preventDefault();
+      hideDeleteConfirm(true);
+    }
   });
 
   form.addEventListener('submit', async event => {

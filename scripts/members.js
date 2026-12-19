@@ -1,4 +1,28 @@
 (() => {
+  const MEMBER_IMAGES = {
+    1: 'https://picui.ogmua.cn/s1/2026/12/19/6b268c8d46af1.webp',
+    2: 'https://picui.ogmua.cn/s1/2026/12/19/6b268c907fdc8.webp',
+    3: 'https://picui.ogmua.cn/s1/2026/12/19/6b268c94ce35d.webp',
+    4: 'https://picui.ogmua.cn/s1/2026/12/19/6b268c98efbbc.webp',
+    5: 'https://picui.ogmua.cn/s1/2026/12/19/6b268c9be05e2.webp',
+    6: 'https://picui.ogmua.cn/s1/2026/12/19/6b268c9f2bae3.webp',
+    7: 'https://picui.ogmua.cn/s1/2026/12/19/6b268ca3773dd.webp',
+    8: 'https://picui.ogmua.cn/s1/2026/12/19/6b268ca5f3a57.webp',
+    9: 'https://picui.ogmua.cn/s1/2026/12/19/6b268ca978f46.webp',
+    10: 'https://picui.ogmua.cn/s1/2026/12/19/6b268caeabd52.webp',
+    11: 'https://picui.ogmua.cn/s1/2026/12/19/6b268cb2ec447.webp',
+    12: 'https://picui.ogmua.cn/s1/2026/12/19/6b268cb5e1504.webp',
+    13: 'https://picui.ogmua.cn/s1/2026/12/19/6b268cba5bb7c.webp',
+    14: 'https://picui.ogmua.cn/s1/2026/12/19/6b268cbf31f86.webp',
+    15: 'https://picui.ogmua.cn/s1/2026/12/19/6b268cc314efc.webp',
+    16: 'https://picui.ogmua.cn/s1/2026/12/19/6b268cc76edb8.webp',
+    17: 'https://picui.ogmua.cn/s1/2026/12/19/6b268ccb7f8d5.webp',
+    18: 'https://picui.ogmua.cn/s1/2026/12/19/6b268ccf44df2.webp',
+    19: 'https://picui.ogmua.cn/s1/2026/12/19/6b268cd482c13.webp',
+    20: 'https://picui.ogmua.cn/s1/2026/12/19/6b268cd821e3a.webp',
+    21: 'https://picui.ogmua.cn/s1/2026/12/19/6b268cdd31816.webp',
+    wandaren: 'https://picui.ogmua.cn/s1/2026/12/19/6b268ce0a07d3.webp'
+  };
   const list = document.querySelector('.member-list');
   function element(tag, text) {
     const node = document.createElement(tag);
@@ -11,12 +35,14 @@
     const avatar = element('span', name[0]);
     avatar.className = 'member-avatar';
     avatar.setAttribute('aria-hidden', 'true');
-    if (image) {
+    const imageUrl = image ? MEMBER_IMAGES[image] : '';
+    if (imageUrl) {
       const img = element('img');
       img.alt = '';
       img.loading = 'lazy';
+      img.decoding = 'async';
       img.addEventListener('error', () => img.remove());
-      img.src = `assets/members/${image}.png`;
+      img.src = imageUrl;
       avatar.append(img);
     }
     const label = element('span');

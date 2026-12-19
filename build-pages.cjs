@@ -42,4 +42,6 @@ const entry = html.replace('src="content/articles.js"', `src="content/articles.j
 if (entry === html) throw new Error('入口未引用文章索引');
 fs.writeFileSync(path.join(out,'index.html'),entry);
 for (const post of posts) fs.accessSync(path.join(out,'docs',post.path));
+// Keep the custom domain in every artifact so scheduled/deploy rebuilds never drop it.
+fs.writeFileSync(path.join(out, 'CNAME'), 'tkay.h-s.tech\n');
 console.log('Pages 静态站点已生成：_site/');

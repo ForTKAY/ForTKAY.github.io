@@ -36,11 +36,16 @@
 }
 
 .entry-ink {
-  background: url("../assets/entry-white.png") center/100% 100% no-repeat
+  background: url("https://picui.ogmua.cn/s1/2026/12/19/6b26914f0f5ae.webp") center/100% 100% no-repeat
 }
 
 .flow-live .entry-ink {
   background-image: none
+}
+
+.flow-live .entry-label {
+  opacity: 0;
+  transition: none
 }
 
 .art img,.art .flow-ink {

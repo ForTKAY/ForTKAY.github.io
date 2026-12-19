@@ -1,24 +1,3 @@
-@font-face {
-  font-family: Harmony;
-  src: url(../assets/harmony/HarmonyOS_Sans_SC_Regular.ttf) format("truetype");
-  font-weight: 400;
-  font-display: swap
-}
-
-@font-face {
-  font-family: Harmony;
-  src: url(../assets/harmony/HarmonyOS_Sans_SC_Medium.ttf) format("truetype");
-  font-weight: 500;
-  font-display: swap
-}
-
-@font-face {
-  font-family: Harmony;
-  src: url(../assets/harmony/HarmonyOS_Sans_SC_Bold.ttf) format("truetype");
-  font-weight: 700;
-  font-display: swap
-}
-
 html, #articles {
   scrollbar-width: none;
 }
@@ -28,7 +7,7 @@ html::-webkit-scrollbar, #articles::-webkit-scrollbar {
 }
 
 :root {
-  font-family: Harmony,"HarmonyOS Sans SC","Microsoft YaHei",sans-serif;
+  font-family: system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
   color: white;
   background: #29276f;
   font-synthesis: none

@@ -81,6 +81,7 @@
   }
   async function prepare(key, element) {
     const image = new Image();
+    image.crossOrigin = 'anonymous';
     image.src = window.flowTextures[key];
     await image.decode();
     const w = image.naturalWidth, h = image.naturalHeight, n = w*h;

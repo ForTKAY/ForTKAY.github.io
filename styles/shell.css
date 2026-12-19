@@ -2,7 +2,7 @@
   position: absolute;
   inset: var(--bar) 0 0;
   overflow: hidden;
-  background: #29276f url("../assets/scene.webp") center/100% 100% no-repeat
+  background: #29276f url("https://picui.ogmua.cn/s1/2026/12/19/6b269140aa475.webp") center/100% 100% no-repeat
 }
 
 @media(prefers-reduced-motion:no-preference) {
@@ -51,7 +51,7 @@
   position: absolute;
   inset: 0 0 auto;
   height: calc(var(--bar) + 4px);
-  background: #29276f url("../assets/scene.webp") center top/cover no-repeat;
+  background: #29276f url("https://picui.ogmua.cn/s1/2026/12/19/6b269140aa475.webp") center top/cover no-repeat;
   pointer-events: none
 }
 

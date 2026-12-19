@@ -7,11 +7,11 @@
 .doc-search::before,.category-strip::before {
   content:''; position:absolute; pointer-events:none; z-index:-1;
   inset:-45.2% -8.85% -46.6% -9.25%;
-  background:center/100% 100% no-repeat url('../assets/archive-search.png');
+  background:center/100% 100% no-repeat url('https://picui.ogmua.cn/s1/2026/12/19/6b269152ef044.webp');
 }
 /* 放大背景图而非滚动容器内的元素，避免沙纹撑出空白滚动区域。 */
 .category-strip::before {
-  inset:0; background-image:url('../assets/archive-strip.png'); opacity:.38;
+  inset:0; background-image:url('https://picui.ogmua.cn/s1/2026/12/19/6b26915526db5.webp'); opacity:.38;
   background-size:118.1% 191.8%; background-position:51.1% 49.24%;
 }
 .category-dock.is-floating .category-strip::before {visibility:hidden}
@@ -22,8 +22,8 @@
   transform:translate(var(--chip-x,0px),var(--chip-y,0px));
 }
 @media(prefers-reduced-motion:no-preference){
-  .archive-head h1 img {content:url('../assets/archive-title-flow.webp')}
-  .doc-search::before {background-image:url('../assets/archive-search-flow.webp')}
+  .archive-head h1 img {content:url('https://picui.ogmua.cn/s1/2026/12/19/6b269296d85f0.gif')}
+  .doc-search::before {background-image:url('https://picui.ogmua.cn/s1/2026/12/19/6b269298e46b6.gif')}
   .category-strip.sliding::after { transition:transform .29s cubic-bezier(.22,.75,.25,1),width .29s ease }
   #articles .category-chip {transition:color .2s ease}
 }

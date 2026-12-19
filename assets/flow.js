@@ -25,12 +25,6 @@
       [744,239, 744,310, 740,393, 44,36],
       [950,178, 987,236, 1064,317, 51,36],
       [868,231, 946,267, 1038,337, 52,35]
-    ],
-    'entry-reference': [
-      [102,57, 65,72, 12,106, 48,19],
-      [153,101, 100,123, 42,144, 25,16],
-      [219,115, 166,128, 104,147, 19,14],
-      [142,30, 110,21, 79,8, 17,12]
     ]
   };
   const clamp = x => Math.min(1, Math.max(0, x));
@@ -79,11 +73,31 @@
     const bend = (my-y)*dx - (mx-x)*dy;
     return {x,y,dx,dy,length,bend,r,speed,offset: index*79};
   }
+  // Original 72-frame alpha sequence. Blend premultiplied frames with additive
+  // weights, so a gap never retains the preceding frame or darkens the lettering.
+  function titleLayer(atlas,element){
+    const canvas=document.createElement('canvas');
+    const w=canvas.width=atlas.naturalWidth/8, h=canvas.height=atlas.naturalHeight/9;
+    canvas.className='archive-title-flow';canvas.hidden=true;
+    canvas.setAttribute('aria-hidden','true');element.append(canvas);
+    const ctx=canvas.getContext('2d');
+    function draw(i,opacity){
+      ctx.globalAlpha=opacity;
+      ctx.drawImage(atlas,i%8*w,Math.floor(i/8)*h,w,h,0,0,w,h);
+    }
+    return {show(on){canvas.hidden=!on;element.classList.toggle('flow-live',on)},paint(time){
+      const phase=(time*1000/42)%72, i=Math.floor(phase),f=phase-i;
+      ctx.clearRect(0,0,w,h);
+      ctx.globalCompositeOperation='source-over';draw(i,1-f);
+      ctx.globalCompositeOperation='lighter';draw((i+1)%72,f);
+    }};
+  }
   async function prepare(key, element) {
     const image = new Image();
     image.crossOrigin = 'anonymous';
     image.src = window.flowTextures[key];
     await image.decode();
+    if(key==='archive-title')return titleLayer(image,element);
     const w = image.naturalWidth, h = image.naturalHeight, n = w*h;
     const canvas = document.createElement('canvas');
     canvas.setAttribute('aria-hidden','true');
@@ -91,6 +105,12 @@
     const context = canvas.getContext('2d');
     context.drawImage(image,0,0);
     const frame = context.getImageData(0,0,w,h), out = frame.data;
+    for (let i=0;i<n;i++) {
+      const j=4*i;
+      if (out[j+3]<252 && out[j]+out[j+1]+out[j+2]<430) {
+        out[j]=out[j+1]=out[j+2]=255;
+      }
+    }
     const original = out.slice();
     const a = new Float32Array(n);
     for (let i=0;i<n;i++) a[i] = out[4*i+3]/255;
@@ -117,9 +137,9 @@
       if (!path) continue;
       const strength = smooth(best*1.6) * smooth((Math.sqrt(texture[i])-.012)/.085) * smooth((1-m)/.18);
       if (strength < .01) continue;
-      // Keep narrow, opaque stems and the face of the button stable.
+      // Never erode the solid strokes to make room for moving grains.
       const solid = key === 'mark-studio' && a[i]>.92 && near[i]>.68;
-      if (solid || (key === 'entry-reference' && a[i]>.95)) continue;
+      if (solid) continue;
       const id = count++;
       slot[id] = i*4;
       row[id] = ((Math.floor(across/1.34) + path.offset) & 511) << 9;
@@ -128,19 +148,13 @@
       density[id] = m;
       mix[id] = .94*strength;
       contrast[id] = Math.min(1, 1.3*Math.sqrt(texture[i]/(m*(1-m))));
-      for (let c=0;c<3;c++) {
+      for (let c=0;c<colors.length;c++) {
         const tint = colors[c][i]/m;
-        out[4*i+c] = key === 'entry-reference' ? 255 : tint + (original[4*i+c]-tint)*a[i]*(1-mix[id]);
+        out[4*i+c] = tint + (original[4*i+c]-tint)*a[i]*(1-mix[id]);
       }
     }
-    const button = key === 'entry-reference';
-    if (button) {
-      canvas.className = 'flow-entry';
-      element.querySelector('.entry-ink').append(canvas);
-    } else {
-      canvas.className = element.className + ' flow-ink';
-      element.after(canvas);
-    }
+    canvas.className = element.className + ' flow-ink';
+    element.after(canvas);
     canvas.hidden = true;
     function paint(time) {
       const fade = smooth(time/.55);
@@ -163,41 +177,85 @@
     }
     function show(on) {
       canvas.hidden = !on;
-      if (button) element.classList.toggle('flow-live',on);
-      else element.style.visibility = on ? 'hidden' : '';
+      element.style.visibility = on ? 'hidden' : '';
     }
     return {paint,show};
   }
-  let materials, raf = 0, revision = 0;
-  window.runInkFlow = function (on) {
-    const version = ++revision;
-    cancelAnimationFrame(raf);
-    if (!on) {
-      materials?.then(items => items.forEach(item => item.show(false))).catch(()=>{});
-      return;
-    }
-    materials ??= Promise.all([
-      prepare('mark-sand',document.querySelector('img.sand')),
-      prepare('mark-studio',document.querySelector('img.studio')),
-      prepare('entry-reference',document.querySelector('.entry-hit'))
-    ]);
-    materials.then(items => {
-      if (revision !== version) return;
-      let begin, previous = -100;
-      function tick(now) {
-        if (revision !== version) return;
-        if (now-previous >= 1000/30-1) {
-          const first = begin === undefined;
-          begin ??= now;
-          previous = now;
-          for (const item of items) {
-            item.paint((now-begin)*.001);
-            if (first) item.show(true);
-          }
-        }
-        raf = requestAnimationFrame(tick);
+  // Only the dust moves. Its transparent canvas sits behind the opaque CSS pill.
+  function dust(selector, name) {
+    const element=document.querySelector(selector), canvas=document.createElement('canvas');
+    canvas.className=name;
+    canvas.hidden=true;
+    canvas.setAttribute('aria-hidden','true');
+    element.prepend(canvas);
+    const ctx=canvas.getContext('2d'), search=name==='search-flow';
+    let frame, samples=[];
+    function resize(){
+      const w=element.clientWidth,h=element.clientHeight,r=h/2;
+      if(!w||!h)return;
+      // One fixed density envelope, sampled in a moving coordinate system.
+      // Each sample can be entirely transparent or bright, not a permanent dot.
+      const scale=Math.min(2,devicePixelRatio||1);
+      canvas.width=Math.round((w+56)*scale);canvas.height=Math.round((h+56)*scale);
+      frame=ctx.createImageData(canvas.width,canvas.height);samples=[];
+      const peak=t=>Math.exp(-t*t);
+      for(let iy=0;iy<canvas.height;iy++)for(let ix=0;ix<canvas.width;ix++){
+        const x=(ix+.5)/scale-28,y=(iy+.5)/scale-28;
+        const distance=Math.hypot(Math.max(0,r-x,x-w+r),y-r)-r;
+        if(distance<-.5||distance>26)continue;
+        const v=(x+1.7*(y-h))/w;
+        const arc=peak((x-r*.35)/24)*peak((y-r*1.58)/19);
+        const tail=.75*peak((v-.19)/.14)+.32*peak((v-.46)/.1)+.2*peak((v-.91)/.08);
+        const weight=arc+(y>=h-.5?tail:0);
+        const m=Math.min(.65,(.08+.47*weight)*Math.exp(-Math.max(0,distance)/(1.1+5*weight)));
+        if(m<.007)continue;
+        const pos=(iy*canvas.width+ix)*4;
+        frame.data[pos]=frame.data[pos+1]=frame.data[pos+2]=255;
+        const across=(.5*x+.866*y)/1.12;
+        samples.push({pos:pos+3,m,base:(-.866*x+.5*y)/1.22,row:(Math.floor(across)&511)<<9,
+          speed:(search?14:12)*(1+.09*Math.sin(across*.2))});
       }
-      raf = requestAnimationFrame(tick);
-    }).catch(error => console.warn('Static artwork retained:',error));
-  };
+    }
+    new ResizeObserver(resize).observe(element);
+    return {show(on){canvas.hidden=!on;if(on&&!frame)resize()},paint(time){
+      if(!frame)return;
+      for(const s of samples){
+        const u=s.base-time*s.speed;
+        const z=grain(s.row,u), f=u-Math.floor(u), lo=Math.min(f,1-f),hi=1-lo;
+        const d=Math.min(z,1-z),q=d<lo?d*d/(2*lo*hi):(d-lo*.5)/hi;
+        const rank=z<.5?q:1-q;
+        frame.data[s.pos]=225*smooth(.5+(s.m-rank)/Math.min(.24,1.85*s.m));
+      }
+      ctx.putImageData(frame,0,0);
+    }};
+  }
+  function player(artwork, makeDust) {
+    let running=false, raf, particles;
+    const layers=[];
+    return on=>{
+      if(on===running)return;
+      running=on;
+      cancelAnimationFrame(raf);
+      if(!on){layers.forEach(layer=>layer.show(false));return;}
+      if(!particles){
+        particles=makeDust();layers.push(particles);
+        for(const [key,selector] of artwork){
+          prepare(key,document.querySelector(selector)).then(layer=>{
+            layers.push(layer);
+            if(running){layer.paint(0);layer.show(true);}
+          }).catch(error=>console.warn('Static artwork retained:',error));
+        }
+      }
+      const start=performance.now();
+      for(const layer of layers){layer.paint(0);layer.show(true);}
+      function tick(now){
+        if(!running)return;
+        for(const layer of layers)layer.paint(Math.max(0,now-start)*.001);
+        raf=requestAnimationFrame(tick);
+      }
+      raf=requestAnimationFrame(tick);
+    };
+  }
+  window.runInkFlow=player([['mark-sand','img.sand'],['mark-studio','img.studio']],()=>dust('.entry-ink','flow-entry'));
+  window.runArchiveFlow=player([['archive-title','.archive-head h1']],()=>dust('.doc-search','search-flow'));
 })();

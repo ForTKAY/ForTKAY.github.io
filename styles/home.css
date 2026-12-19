@@ -35,18 +35,17 @@
   pointer-events: none
 }
 
-.entry-ink {
-  background: url("https://picui.ogmua.cn/s1/2026/12/19/6b26914f0f5ae.webp") center/100% 100% no-repeat
+.entry-ink { isolation: isolate }
+.entry-ink::after {
+  content: '';
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  border-radius: 999px;
+  background: #fff
 }
-
-.flow-live .entry-ink {
-  background-image: none
-}
-
-.flow-live .entry-label {
-  opacity: 0;
-  transition: none
-}
+.entry-ink .flow-entry { z-index: -1 }
+.entry-label { z-index: 1 }
 
 .art img,.art .flow-ink {
   position: absolute;
@@ -75,10 +74,10 @@
 .entry-hit {
   left: 50%;
   top: calc(var(--axis) + var(--mark-width)*.30 + max(32px,3.7svh));
-  translate: -52.3% -50%;
+  translate: -50% -50%;
   display: block;
-  width: max(9.96cqw,138px);
-  height: max(6.91%,54px);
+  width: clamp(108px,7.5cqw,156px);
+  height: clamp(40px,2.9cqw,54px);
   border-radius: 999px;
   color: #201a37;
   font-size: clamp(12px,.9cqw,17px);
@@ -91,22 +90,11 @@
 
 .entry-label {
   position: absolute;
-  left: 52.5%;
-  top: 49%;
+  left: 50%;
+  top: 50%;
   translate: -50% -50%;
   display: grid;
   place-items: center
-}
-
-.entry-ink[style*="opacity"] + .entry-label {
-  opacity: 0;
-  transition: none
-}
-
-@media(prefers-reduced-motion:no-preference) {
-  .entry-label {
-    transition: opacity .18s ease
-  }
 }
 
 .entry-hit:active {

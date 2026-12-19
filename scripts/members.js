@@ -1,6 +1,6 @@
 (() => {
   const MEMBER_IMAGES = {
-    1: 'https://picui.ogmua.cn/s1/2026/12/19/6b268c8d46af1.webp',
+    // Document image numbers follow each biography. The two custom avatars have named keys.
     2: 'https://picui.ogmua.cn/s1/2026/12/19/6b268c907fdc8.webp',
     3: 'https://picui.ogmua.cn/s1/2026/12/19/6b268c94ce35d.webp',
     4: 'https://picui.ogmua.cn/s1/2026/12/19/6b268c98efbbc.webp',
@@ -10,7 +10,7 @@
     8: 'https://picui.ogmua.cn/s1/2026/12/19/6b268ca5f3a57.webp',
     9: 'https://picui.ogmua.cn/s1/2026/12/19/6b268ca978f46.webp',
     10: 'https://picui.ogmua.cn/s1/2026/12/19/6b268caeabd52.webp',
-    11: 'https://picui.ogmua.cn/s1/2026/12/19/6b268cb2ec447.webp',
+    shouxiebi: 'assets/members/10.webp',
     12: 'https://picui.ogmua.cn/s1/2026/12/19/6b268cb5e1504.webp',
     13: 'https://picui.ogmua.cn/s1/2026/12/19/6b268cba5bb7c.webp',
     14: 'https://picui.ogmua.cn/s1/2026/12/19/6b268cbf31f86.webp',
@@ -49,6 +49,7 @@
     label.append(element('strong', name), element('span', subtitle));
     summary.append(avatar, label);
     const description = element('p', bio);
+    window.linkDianZD(description);
     card.append(summary, description);
     list.append(card);
     let animation;

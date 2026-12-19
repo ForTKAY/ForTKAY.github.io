@@ -13,6 +13,21 @@
   let reading=false;
   const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text)n.textContent=text;return n};
 
+  // Only enrich rendered text, never rewrite source Markdown, URLs or editor fields.
+  window.linkDianZD = root => {
+    const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),nodes=[];
+    while(walker.nextNode()){
+      const node=walker.currentNode;
+      if(node.data.includes('dianZD')&&!node.parentElement.closest('a,textarea,button'))nodes.push(node);
+    }
+    for(const node of nodes){
+      node.replaceWith(...node.data.split(/(dianZD)/g).map(part=>{
+        if(part!=='dianZD')return part;
+        const link=el('a','',part);
+        link.href='https://dianZD.h-s.tech/';link.target='_blank';link.rel='noopener noreferrer';return link;
+      }));
+    }
+  };
   function metadata(source){
     const match=source.match(/^---\n([\s\S]*?)\n---[ \t]*(?:\n|$)/);
     if(!match)return {data:{},body:source};
@@ -71,15 +86,56 @@
   }
   const feedback=el('div','search-feedback');
   feedback.setAttribute('role','status');
+  let detailPath=null, listTop=0;
+  const pathFor=post=>post.path||post.category+'/'+post.file;
+  const searchText=new WeakMap();
+  function matches(post,title,data,body,term){
+    if(!term)return true;
+    if(!searchText.has(post)){
+      // Inert markup keeps images from loading while searching the index.
+      const template=el('template');
+      template.innerHTML=parser.render(body);
+      searchText.set(post,[post.category,title,data.author,data.date,template.content.textContent].join(' ').toLocaleLowerCase());
+    }
+    return searchText.get(post).includes(term);
+  }
+  function navigate(encoded){
+    let path=null;
+    if(encoded!==null){try{path=decodeURIComponent(encoded)}catch{path=''}}
+    if(path===detailPath)return;
+    const previous=detailPath;
+    if(previous===null)listTop=page.scrollTop;
+    detailPath=path;
+    render();
+    page.scrollTop=path===null?listTop:0;
+    const target=path===null?[...list.querySelectorAll('.article-link')].find(a=>a.dataset.path===previous):list.querySelector('.article-return');
+    target?.focus({preventScroll:true});
+    syncDock();
+  }
   function render(){
     const term=input.value.trim().toLocaleLowerCase();list.replaceChildren();let visible=0;
     feedback.remove();feedback.replaceChildren();
+    const detail=detailPath!==null;
+    heading.hidden=dock.hidden=detail;
+    list.classList.toggle('reading',detail);
+    if(detail){
+      const back=el('a','article-return','返回文章列表');back.href='#articles';list.append(back);
+    }
     for(const post of src.posts){
-      if(active!==null&&post.category!==active)continue;
+      if(detail?pathFor(post)!==detailPath:active!==null&&post.category!==active)continue;
       const {data,body}=metadata(post.source);
       const headingMatch=body.match(/^\s*#\s+(.+?)\s*$/m);
       const first=headingMatch&&body.slice(0,headingMatch.index).trim()==='';
       const title=data.title||(first&&headingMatch[1])||post.file.replace(/\.(md|markdown)$/i,'');
+      if(!detail){
+        if(!matches(post,title,data,body,term))continue;
+        const link=el('a','article-link');
+        link.dataset.path=pathFor(post);
+        link.href='#articles/'+encodeURIComponent(link.dataset.path);
+        link.append(el('span','',title));
+        if(term)highlight(link,term);
+        list.append(link);visible++;continue;
+      }
       const article=el('article','article');
       const meta=el('header','glass-card article-meta');
       meta.append(el('span','article-category',post.category),el('h2','',title));
@@ -97,9 +153,11 @@
         }catch{node.removeAttribute(key)}
       }
       bodyCard.append(copy);bodyCard.hidden=!copy.childElementCount;article.append(meta,bodyCard);
-      if(term){if(!article.textContent.toLocaleLowerCase().includes(term))continue;highlight(article,term)}
-      list.append(article);visible++;
+      window.linkDianZD(article);
+      if(term)highlight(article,term);
+      list.append(article);return;
     }
+    if(detail){list.append(el('p','empty-results','这篇文章不存在，或已被移动。'));return}
     if(term){
       feedback.append(`${active??'全部分类'} · “${input.value.trim()}” 找到 ${visible} 篇`);
       const clear=el('button','','清空搜索');clear.onclick=()=>{input.value='';render();input.focus()};feedback.append(clear);
@@ -109,7 +167,7 @@
     if(!visible)list.append(el('p','empty-results',term?'没有匹配的文章，试试其他关键词。':'这个分类还没有文章。'));
   }
   function syncDock(){
-    if(page.hidden)return;
+    if(page.hidden||dock.hidden)return;
     const limit=page.getBoundingClientRect().top+parseFloat(getComputedStyle(dock).top);
     dock.classList.toggle('is-floating',heading.getBoundingClientRect().bottom<=limit);
   }
@@ -141,7 +199,7 @@
     finally{reading=false}
   }
   form.addEventListener('submit',event=>{
-    event.preventDefault();const hit=list.querySelector('mark')||list.querySelector('article');
+    event.preventDefault();const hit=list.querySelector('mark')||list.querySelector('.article-link');
     if(input.value.trim())hit?.scrollIntoView({block:'center',behavior:'smooth'});else input.focus();
   });
   input.addEventListener('input',render);
@@ -150,7 +208,7 @@
   const observer=new ResizeObserver(syncDock);observer.observe(heading);observer.observe(page);
   new MutationObserver(()=>{strip.classList.remove('sliding');if(page.hidden)list.classList.remove('filtered');else{slideChip(strip.querySelector('[aria-pressed=true]'));syncDock()}}).observe(page,{attributes:true,attributeFilter:['hidden']});
   // 编辑保存后可先应用本地快照，不必等 Pages 发布完成。
-  window.tkayArticles={applyLocalSnapshot(next){if(next?.posts)update(next)}};
+  window.tkayArticles={navigate,applyLocalSnapshot(next){if(next?.posts)update(next)}};
   makeCategories();render();
   // 本地预览快速跟随保存；线上只在文章页可见时低频检查发布版本。
   setInterval(refresh,location.protocol==='file:'?1000:60000);

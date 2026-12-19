@@ -43,7 +43,9 @@
       add('.welcome', 85, 'downLeft', 49);
       add('.art img.sand', 180, 'downLeft', 135);
       add('.art img.studio', 270, 'downRight', 106);
-      add('.entry-ink', 380, 'left', 64);
+      // Reveal the intact pill, never displace its border or rasterize its text.
+      document.querySelector('.entry-hit').animate?.([{opacity:0},{opacity:1}],
+        {delay:380,duration:520,easing:'ease-out',fill:'backwards'});
     } else if(page !== "articles"){
       const section = '#' + page;
       add(section + ' > :not(.tags)', 0, 'downLeft', 54);

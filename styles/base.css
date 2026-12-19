@@ -30,6 +30,15 @@ button {
   cursor: pointer
 }
 
+a[href^="https://dianzd.h-s.tech/" i] {
+  color:inherit;
+  text-underline-offset:.18em;
+  text-decoration-thickness:1px
+}
+
+/* The router focuses the destination, not a control around the entire viewport. */
+.site > section[tabindex]:focus {outline:none}
+
 button:focus-visible,a:focus-visible {
   outline: 2px solid #837aff;
   outline-offset: 4px

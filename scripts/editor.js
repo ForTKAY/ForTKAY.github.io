@@ -185,7 +185,10 @@
       preview.replaceChildren();
       return;
     }
-    if (parser) preview.innerHTML = parser.render(source);
+    if (parser) {
+      preview.innerHTML = parser.render(source);
+      window.linkDianZD(preview);
+    }
     else preview.textContent = source;
     preview.hidden = false;
   }

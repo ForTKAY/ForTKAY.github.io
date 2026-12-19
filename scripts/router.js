@@ -6,7 +6,9 @@
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let dustReady = false;
   function syncDust() {
-    window.runInkFlow?.(dustReady && current === 0 && !reducedMotion.matches && !document.hidden);
+    const live = !reducedMotion.matches && !document.hidden;
+    window.runInkFlow?.(dustReady && current === 0 && live);
+    window.runArchiveFlow?.(current === 1 && live && !location.hash.startsWith('#articles/'));
   }
   document.addEventListener('visibilitychange', syncDust);
   reducedMotion.addEventListener('change', event => {
@@ -18,8 +20,10 @@
   });
   function route() {
     if (location.hash === '#product') history.replaceState(null,'','#articles');
-    const next = Math.max(0, ids.indexOf(location.hash.slice(1)));
-    if (!initial && next === current) return;
+    const detail = location.hash.startsWith('#articles/');
+    const next = detail ? 1 : Math.max(0, ids.indexOf(location.hash.slice(1)));
+    if (next === 1) window.tkayArticles.navigate(detail ? location.hash.slice(10) : null);
+    if (!initial && next === current) { syncDust(); return; }
     window.tkayIntro.stop();
     current = next;
     ids.forEach((id, i) => { document.getElementById(id).hidden = i !== current; });

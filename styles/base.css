@@ -1,0 +1,146 @@
+@font-face {
+  font-family: Harmony;
+  src: url(../assets/harmony/HarmonyOS_Sans_SC_Regular.ttf) format("truetype");
+  font-weight: 400;
+  font-display: swap
+}
+
+@font-face {
+  font-family: Harmony;
+  src: url(../assets/harmony/HarmonyOS_Sans_SC_Medium.ttf) format("truetype");
+  font-weight: 500;
+  font-display: swap
+}
+
+@font-face {
+  font-family: Harmony;
+  src: url(../assets/harmony/HarmonyOS_Sans_SC_Bold.ttf) format("truetype");
+  font-weight: 700;
+  font-display: swap
+}
+
+html, #articles {
+  scrollbar-width: none;
+}
+
+html::-webkit-scrollbar, #articles::-webkit-scrollbar {
+  display: none;
+}
+
+:root {
+  font-family: Harmony,"HarmonyOS Sans SC","Microsoft YaHei",sans-serif;
+  color: white;
+  background: #29276f;
+  font-synthesis: none
+}
+
+* {
+  box-sizing: border-box
+}
+
+body {
+  margin: 0
+}
+
+button,a {
+  -webkit-tap-highlight-color: transparent
+}
+
+button {
+  font: inherit;
+  cursor: pointer
+}
+
+button:focus-visible,a:focus-visible {
+  outline: 2px solid #837aff;
+  outline-offset: 4px
+}
+
+[hidden] {
+  display: none!important
+}
+
+.site {
+  --bar: 6.656%;
+  --ink: #c9c5ed;
+  position: relative;
+  isolation: isolate;
+  height: 100svh;
+  min-height: 480px;
+  overflow: hidden;
+  container-type: inline-size;
+  background: #29276f
+}
+
+.home,.other {
+  position: absolute;
+  inset: 0
+}
+
+.other {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  text-align: center;
+  padding: 12% 13%;
+  gap: 1rem;
+  background: linear-gradient(115deg,#171551a6,#25236170)
+}
+
+.other .eyebrow {
+  margin: 0;
+  color: #cdc9ff;
+  font-size: clamp(10px,1.04cqw,16px);
+  letter-spacing: .32em
+}
+
+.other h2 {
+  margin: 0;
+  font-weight: 600;
+  font-size: clamp(38px,6cqw,100px);
+  letter-spacing: .085em
+}
+
+.other .copy {
+  margin: 0;
+  font-size: clamp(14px,1.45cqw,23px);
+  color: #eeeafa;
+  line-height: 1.8
+}
+
+.other .tags {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .55rem;
+  margin-top: .4rem
+}
+
+.other .tags span,.return {
+  padding: .62em 1.15em;
+  border: 1px solid #f5efff60;
+  border-radius: 999px;
+  background: #f5eaff15;
+  color: #fff;
+  text-decoration: none;
+  font-size: 13px
+}
+
+.studio-credit {
+  position: fixed;
+  right: max(14px,env(safe-area-inset-right));
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  z-index: 5;
+  text-decoration: none;
+  font-size: 11px;
+  line-height: 16px;
+  white-space: nowrap;
+  color: white;
+  opacity: .63;
+  text-shadow: 0 1px 3px #0008;
+  background: transparent
+}
+
+.site .other {
+  background: transparent
+}

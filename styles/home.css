@@ -1,0 +1,145 @@
+.home>* {
+  position: absolute
+}
+
+.home {
+  --mark-width: min(45.8cqw,78.4svh);
+  --axis: 50.5%
+}
+
+.welcome {
+  left: 50%;
+  top: calc(var(--axis) - var(--mark-width)*.19 - clamp(19px,3.1svh,42px));
+  translate: -50% -100%;
+  margin: 0;
+  text-align: center;
+  white-space: nowrap;
+  text-shadow: 0 0 .6em #e4dfff69;
+  font-size: clamp(16px,1.9cqw,36px);
+  font-weight: 400;
+  color: #f5f3ff
+}
+
+.art {
+  pointer-events: none;
+  width: 100%;
+  height: 100%;
+  inset: 0
+}
+
+.entry-ink,.flow-entry {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none
+}
+
+.entry-ink {
+  background: url("../assets/entry-white.png") center/100% 100% no-repeat
+}
+
+.flow-live .entry-ink {
+  background-image: none
+}
+
+.art img,.art .flow-ink {
+  position: absolute;
+  display: block;
+  object-fit: fill
+}
+
+.art .sand {
+  left: 50%;
+  top: var(--axis);
+  width: var(--mark-width);
+  height: auto;
+  translate: -50.35% -50%;
+  filter: brightness(1.12);
+  opacity: .97
+}
+
+.art .studio {
+  left: 50%;
+  top: calc(var(--axis) + var(--mark-width)*.205);
+  width: calc(var(--mark-width)*.708);
+  height: auto;
+  translate: -49.35% -50%
+}
+
+.entry-hit {
+  left: 50%;
+  top: calc(var(--axis) + var(--mark-width)*.30 + max(32px,3.7svh));
+  translate: -52.3% -50%;
+  display: block;
+  width: max(9.96cqw,138px);
+  height: max(6.91%,54px);
+  border-radius: 999px;
+  color: #201a37;
+  font-size: clamp(12px,.9cqw,17px);
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: scale .16s ease
+}
+
+.entry-label {
+  position: absolute;
+  left: 52.5%;
+  top: 49%;
+  translate: -50% -50%;
+  display: grid;
+  place-items: center
+}
+
+.entry-ink[style*="opacity"] + .entry-label {
+  opacity: 0;
+  transition: none
+}
+
+@media(prefers-reduced-motion:no-preference) {
+  .entry-label {
+    transition: opacity .18s ease
+  }
+}
+
+.entry-hit:active {
+  scale: .98
+}
+
+@media(prefers-reduced-motion:reduce) {
+  .entry-hit {
+    transition: none
+  }
+  .entry-hit:active {
+    scale: 1
+  }
+}
+
+@media(max-aspect-ratio:1/1) {
+  .site {
+    --bar: 7%;
+    min-height: 430px
+  }
+  .backdrop {
+    background-size: cover;
+    background-position: 54% center
+  }
+  .topbar {
+    padding-inline: 3%;
+    gap: 4cqw
+  }
+  .brand {
+    width: 23cqw
+  }
+  .nav {
+    gap: 2cqw
+  }
+  .home {
+    --mark-width: 83.15cqw
+  }
+  .welcome {
+    font-size: clamp(15px,4cqw,24px)
+  }
+}

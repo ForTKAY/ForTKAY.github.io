@@ -1,0 +1,11 @@
+/.workbuddy/
+/.archive-qa-*/
+/.qa-*/
+/_site/
+/node_modules/
+/.env*
+/processed_image_*.png
+/文章页搜索与分类.png
+/content/articles.js
+/content/docs-version.js
+/content/*.tmp
